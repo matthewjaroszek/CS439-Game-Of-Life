@@ -4,7 +4,7 @@ Output: Identified patterns and frequencies
 Approach: run simulations, segment configurations, cluster patches, compute frequencies 
 
 --Suggested Datasets-- 
-We gotta do it 
+Synthetic data from simulations
 
 --References:-- 
 https://en.wikipedia.org/wiki/Conway's_Game_of_Life 
