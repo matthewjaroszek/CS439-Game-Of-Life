@@ -1,0 +1,11 @@
+# generated data (can be large) - commit configs and code, not results
+data/*
+!data/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+.ipynb_checkpoints/

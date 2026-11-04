@@ -1,0 +1,9 @@
+# Catagolue's standard census is 16x16 soups at 50% density (C1 symmetry, rule b3s23).
+# Use this batch to compare your object frequencies against https://catagolue.hatsya.com/census/b3s23/C1
+run: {}
+batch:
+  name: catagolue_16x16
+  sizes: [16]
+  densities: [0.5]
+  seeds_per_combo: 2000
+  workers: 0

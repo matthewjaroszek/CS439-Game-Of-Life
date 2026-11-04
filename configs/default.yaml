@@ -1,0 +1,30 @@
+# Main experiment grid. config_id = hash of the `run:` section, so changing any run setting starts a new set of runs
+# (old results are kept and stay labelled with their own config_id).
+
+run:
+  border_ratio: 2.0        # empty padding on each side as a multiple of board size
+  growth_factor: 2.0       # grow the universe by this factor when something nears the edge
+  edge_margin: 4           # how close (cells) a live cell may get to the edge before growing
+  max_border_ratio: 64.0   # stop with end_type "growth" past this
+  max_gens: 20000          # stop with end_type "timeout" past this
+  analyze_every: 5         # segment + classify every N gens (settle_gen resolution)
+  merge_dist: 2            # cells within this distance are one object
+  classify_gens: 64        # deep check length = longest period that can be detected
+  quick_gens: 16           # fast check used on most analyses
+  deep_every: 10           # deep check every N analyses
+  max_obj_cells: 300
+  max_obj_span: 64
+  split_pseudo: true       # count e.g. a pair of nearby blinkers as 2 blinkers (Catagolue style)
+  release_margin: 4        # take a ship off the board once nothing else is within this distance
+  ghost_margin: 3          # >= 3 keeps ghost re-insertion exact
+  record_pops: [10, 50, 100, 200]
+
+batch:
+  name: default
+  out_dir: data
+  sizes: [16, 32, 64]
+  densities: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+  seeds_per_combo: 20
+  base_seed: 439
+  workers: 0               # 0 = all CPU cores
+  flush_every: 50

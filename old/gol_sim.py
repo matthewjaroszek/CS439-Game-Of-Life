@@ -4,7 +4,7 @@ from scipy.ndimage import convolve, label, binary_dilation
 
 # ---- UNCERTAIN VALUES: tune these ----
 GRID = 64                 # board side length
-N_RUNS = 200              # boards per density (scale up later)
+N_RUNS = 200              # boards per density
 DENSITIES = [0.1, 0.2, 0.3, 0.4, 0.5]
 MAX_GEN = 2000            # generation cap before calling a board "unsettled"
 TORUS = True              # wrap edges (True) or dead edges (False)

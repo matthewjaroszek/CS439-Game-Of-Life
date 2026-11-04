@@ -1,0 +1,9 @@
+# Small smoke test (~1 minute). Same run settings as default, so results are comparable.
+run:
+  max_gens: 20000
+batch:
+  name: quick
+  sizes: [16, 32]
+  densities: [0.2, 0.35, 0.5]
+  seeds_per_combo: 5
+  workers: 0
