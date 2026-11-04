@@ -25,10 +25,10 @@ run:
 batch:
   name: massive
   out_dir: data
-  total_runs: 500_000                 # TARGET for this folder: re-run to resume, raise it to add more
-  sizes: [4, 8, 16, 32, 50]            # side length of the square board (5 = 5x5)
+  total_runs: 500_000                       # TARGET for this folder: re-run to resume, raise it to add more
+  sizes: [4, 8, 16, 32, 50]                 # side length of the square board (5 = 5x5)
   densities: [0.02, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
-  size_weight: 1.5                          # runs per size ~ size ** size_weight (0 = equal, 1 = by side, 2 = by area)
+  size_weight: 1                            # runs per size ~ size ** size_weight (0 = equal, 1 = by side, 2 = by area)
   min_per_density: 20                       # floor for every (size, density)
   seed_start: 1                             # seeds count up per size from here; use e.g. 1000001 on a second machine
   workers: 0                                # 0 = all CPU cores
