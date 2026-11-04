@@ -61,15 +61,34 @@ class RunConfig:
 
 @dataclass
 class BatchConfig:
-    """Which boards to run. Not part of config_id (it only decides which runs exist)."""
+    """Which boards to run. Not part of config_id (it only decides which runs exist).
+
+    total_runs is a TARGET for the whole folder (per config_id), not "run this many more": re-running the same
+    config resumes, raising it adds more. Runs per size are proportional to size ** size_weight, then split
+    evenly across densities. Seeds count up per size (shared across densities) from seed_start.
+    """
     name: str = "batch"
     out_dir: str = "data"
+    total_runs: int = 360
     sizes: list = field(default_factory=lambda: [16, 32, 64])
     densities: list = field(default_factory=lambda: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
-    seeds_per_combo: int = 20
-    base_seed: int = 439
+    size_weight: float = 1.0         # 0 = same runs per size, 1 = proportional to side, 2 = proportional to area
+    min_per_density: int = 1         # every (size, density) gets at least this many runs
+    seed_start: int = 1              # first seed for every size (give each machine its own range, e.g. 1_000_001)
     workers: int = 0                 # 0 = use all CPU cores
-    flush_every: int = 50            # write objects.csv every N finished runs
+    flush_every: int = 50            # print progress / update config_<id>.json every N finished runs
+
+    def __post_init__(self):
+        self.sizes = [int(s) for s in self.sizes]
+        self.densities = [round(float(d), 6) for d in self.densities]
+        if len(set(self.sizes)) != len(self.sizes) or len(set(self.densities)) != len(self.densities):
+            raise ValueError("sizes and densities must not contain duplicates")
+        if not self.sizes or not self.densities:
+            raise ValueError("need at least one size and one density")
+        if any(s < 1 for s in self.sizes) or any(not 0 < d <= 1 for d in self.densities):
+            raise ValueError("sizes must be >= 1 and densities in (0, 1]")
+        if self.total_runs < 0 or self.min_per_density < 0 or self.seed_start < 0:
+            raise ValueError("total_runs, min_per_density and seed_start must be >= 0")
 
     @property
     def path(self) -> Path:

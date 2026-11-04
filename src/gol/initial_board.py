@@ -9,12 +9,6 @@ import numpy as np
 FIELDS = ["board_id", "size", "density", "seed", "init_pop", "realized_density", "cells_hash", "cells_b64"]
 
 
-def derive_seed(base_seed: int, size: int, density: float, index: int) -> int:
-    """Deterministic, well-mixed seed for the index-th board of a (size, density) combo."""
-    ss = np.random.SeedSequence([base_seed, size, int(round(density * 1_000_000)), index])
-    return int(ss.generate_state(1, dtype=np.uint32)[0])
-
-
 @dataclass
 class InitialBoard:
     size: int

@@ -1,9 +1,16 @@
-# Small smoke test (~1 minute). Same run settings as default, so results are comparable.
-run:
-  max_gens: 20000
+# Small smoke test (~10 s). Same run settings as the defaults.
+# Re-running resumes. Stop any time with Ctrl+C (finishes runs in progress) or `touch data/<name>/STOP`.
+
+run: {}
+
 batch:
   name: quick
-  sizes: [16, 32]
+  out_dir: data
+  total_runs: 30                            # TARGET for this folder: re-run to resume, raise it to add more
+  sizes: [16, 32]                           # side length of the square board (5 = 5x5)
   densities: [0.2, 0.35, 0.5]
-  seeds_per_combo: 5
-  workers: 0
+  size_weight: 1.0                          # runs per size ~ size ** size_weight (0 = equal, 1 = by side, 2 = by area)
+  min_per_density: 1                        # floor for every (size, density)
+  seed_start: 1                             # seeds count up per size from here; use e.g. 1000001 on a second machine
+  workers: 0                                # 0 = all CPU cores
+  flush_every: 50                           # progress print + config_<id>.json update every N runs

@@ -21,9 +21,10 @@ def main():
         problems.append("run_objects.run_id not all in runs")
     if not ro["apgcode"].isin(obj["apgcode"]).all():
         problems.append("run_objects.apgcode not all in objects")
-    if (runs["periodic_check_failures"] > 0).any():
-        problems.append(f"{(runs['periodic_check_failures'] > 0).sum()} runs had a failed periodic check")
     print("\nIntegrity:", "OK" if not problems else "; ".join(problems))
+    retried = int((runs["periodic_check_failures"] > 0).sum())
+    if retried:
+        print(f"Note: {retried} runs looked periodic once but were not, and kept simulating (not an error)")
     print("\nEnd types:\n" + runs["end_type"].value_counts().to_string())
     top = ro.groupby("apgcode")["count"].sum().sort_values(ascending=False).head(15)
     names = obj.set_index("apgcode")["name"]
