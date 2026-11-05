@@ -1,0 +1,43 @@
+[massive] config 1aa37018cfd9: 0/499992 done, 100 to run now
+  size    4:    1515 per density  (0/18180 done)
+  size    8:    3030 per density  (0/36360 done)
+  size   16:    6061 per density  (0/72732 done)
+  size   32:   12121 per density  (0/145452 done)
+  size   50:   18939 per density  (0/227268 done)
+  10/100 runs  (0.4/s, ~0.1 h left, 20 object types)
+[massive] config 1aa37018cfd9: 10/499992 done, 100 to run now
+  size    4:    1515 per density  (0/18180 done)
+  size    8:    3030 per density  (0/36360 done)
+  size   16:    6061 per density  (0/72732 done)
+  size   32:   12121 per density  (0/145452 done)
+  size   50:   18939 per density  (10/227268 done)
+  10/100 runs  (4.1/s, ~0.0 h left, 22 object types)
+  20/100 runs  (1.5/s, ~0.0 h left, 26 object types)
+  30/100 runs  (1.8/s, ~0.0 h left, 30 object types)
+
+  stopping: finishing runs in progress (Ctrl+C again to quit now)
+  quit now: runs in progress were dropped, saved data is complete
+[massive] 40/499992 done. Run the same command again to continue.
+[massive] config 1aa37018cfd9: 40/499992 done, 499952 to run now
+  size    4:    1515 per density  (0/18180 done)
+  size    8:    3030 per density  (0/36360 done)
+  size   16:    6061 per density  (0/72732 done)
+  size   32:   12121 per density  (12/145452 done)
+  size   50:   18939 per density  (28/227268 done)
+  10/499952 runs  (1.0/s, ~132.4 h left, 34 object types)
+  20/499952 runs  (1.8/s, ~75.1 h left, 34 object types)
+  30/499952 runs  (2.0/s, ~69.2 h left, 34 object types)
+
+  stopping: finishing runs in progress (Ctrl+C again to quit now)
+  quit now: runs in progress were dropped, saved data is complete
+[massive] 76/499992 done. Run the same command again to continue.
+[massive] config 1aa37018cfd9: 76/499992 done, 499916 to run now
+  size    4:    1515 per density  (0/18180 done)
+  size    8:    3030 per density  (0/36360 done)
+  size   16:    6061 per density  (12/72732 done)
+  size   32:   12121 per density  (24/145452 done)
+  size   50:   18939 per density  (40/227268 done)
+
+  stopping: finishing runs in progress (Ctrl+C again to quit now)
+  quit now: runs in progress were dropped, saved data is complete
+[massive] 93/499992 done. Run the same command again to continue.
