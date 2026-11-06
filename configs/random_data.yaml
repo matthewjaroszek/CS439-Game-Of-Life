@@ -13,7 +13,7 @@ run:
   classify_gens: 64        # deep check length = longest period that can be detected
   quick_gens: 16           # fast check used on most analyses
   deep_every: 10           # deep check every N analyses
-  max_obj_cells: 300
+  max_obj_cells: 500
   max_obj_span: 64
   split_pseudo: true       # count e.g. a pair of nearby blinkers as 2 blinkers (Catagolue style)
   release_margin: 4        # take a ship off the board once nothing else is within this distance
