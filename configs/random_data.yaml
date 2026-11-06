@@ -21,7 +21,7 @@ run:
   record_pops: []          # generations to save the population at (pop_<g> columns); [] = none
 
 batch:
-  name: random
+  name: masssive_random
   out_dir: data
   total_runs: 1_000_000                    # TARGET for this folder: re-run to resume, raise it to add more
   size_range: [4, 50]                      # [min, max] side length, drawn uniformly per board (inclusive)
