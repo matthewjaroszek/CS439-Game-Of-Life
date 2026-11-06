@@ -4,7 +4,7 @@
 """
 import sys
 
-import _path  # noqa: F401
+import scripts._path as _path  # noqa: F401
 from gol.io import load_batch
 
 

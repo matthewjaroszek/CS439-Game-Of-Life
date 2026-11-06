@@ -12,6 +12,13 @@ class CsvTable:
         self.fields = fields
         self.path.parent.mkdir(parents=True, exist_ok=True)
         new = not self.path.exists() or self.path.stat().st_size == 0
+        if not new:
+            with open(self.path, newline="") as f:
+                header = next(csv.reader(f), [])
+            if header != list(fields):
+                raise ValueError(
+                    f"{self.path} has different columns than this config writes (e.g. record_pops changed). "
+                    f"Use a new batch name for this config.")
         self._f = open(self.path, "a", newline="")
         self._w = csv.DictWriter(self._f, fieldnames=fields, extrasaction="raise", lineterminator="\n")
         if new:

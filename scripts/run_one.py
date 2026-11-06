@@ -9,7 +9,7 @@ from collections import Counter
 
 import numpy as np
 
-import _path  # noqa: F401
+import scripts._path as _path  # noqa: F401
 from gol import InitialBoard, Run, RunConfig
 from gol.config import load_config
 from gol.life import parse_rle

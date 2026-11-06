@@ -23,10 +23,16 @@ RUN_FIELDS = [
     "end_type", "settle_gen", "gens_simulated", "timed_out", "board_period",
     "has_still", "has_osc", "has_ship",
     "num_objects", "objects_left", "num_escaped", "num_ship_crashes", "num_active_left",
-    "init_pop", "final_pop", "peak_pop", "peak_gen", "pop_10", "pop_50", "pop_100", "pop_200",
+    "init_pop", "final_pop", "peak_pop", "peak_gen",
     "final_border", "num_expansions", "periodic_check_failures", "runtime_sec", "code_version",
 ]
 RUN_OBJECT_FIELDS = ["run_id", "apgcode", "fate", "count"]
+
+
+def run_fields(cfg) -> list:
+    """runs.csv columns for a config: one pop_<g> column per generation in cfg.record_pops (none if empty)."""
+    i = RUN_FIELDS.index("peak_gen") + 1
+    return RUN_FIELDS[:i] + [f"pop_{g}" for g in sorted(cfg.record_pops)] + RUN_FIELDS[i:]
 
 END_TYPES = ["extinct", "still", "oscillating", "ships_only", "still+ships", "oscillating+ships", "timeout", "growth"]
 
@@ -62,6 +68,22 @@ def union_box(a, b):
     return (min(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), max(a[3], b[3]))
 
 
+_M64 = (1 << 64) - 1
+
+
+def cells_hash64(xs: np.ndarray, ys: np.ndarray) -> int:
+    """Order-independent 64-bit hash of a set of cells: sum of a mixed hash per cell (mod 2^64).
+    Being a sum, the hash of (board + ships) minus the hash of the ships is the hash of the rest."""
+    if xs.size == 0:
+        return 0
+    z = (xs.astype(np.int64).astype(np.uint64) << np.uint64(32)) ^ (ys.astype(np.int64).astype(np.uint64) & np.uint64(0xFFFFFFFF))
+    z = z + np.uint64(0x9E3779B97F4A7C15)
+    z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    z = z ^ (z >> np.uint64(31))
+    return int(z.sum(dtype=np.uint64))
+
+
 class Run:
     def __init__(self, initial: InitialBoard, config: RunConfig = RunConfig(), classifier: Classifier = None):
         self.initial = initial
@@ -77,6 +99,7 @@ class Run:
         self.num_active = 0
         self.gen = 0
         self.analyses = 0
+        self.state_hashes: list[int] = []     # hash of board + ghost cells, every generation (for exact settle_gen)
 
     @property
     def run_id(self) -> str:
@@ -93,6 +116,7 @@ class Run:
         end_type = None
         try:
             self._analyze(0)
+            self._record_state(0)
             while True:
                 if self._finished():
                     break
@@ -116,9 +140,47 @@ class Run:
                     self._check_candidate(g)
                 if g % cfg.analyze_every == 0:
                     self._analyze(g)
+                self._record_state(g)
         except BorderLimit:
             end_type = "growth"
         return self._result(end_type, init_pop, peak_pop, peak_gen, pops, time.perf_counter() - t_start)
+
+    def _record_state(self, g: int) -> None:
+        b = self.board
+        h = 0
+        if b.window is not None:
+            r0, r1, c0, c1 = b.window
+            ys, xs = np.nonzero(b.arr[r0:r1, c0:c1])
+            h = cells_hash64(xs + c0 + b.ox, ys + r0 + b.oy)
+        for gh in self.ghosts:
+            c = gh.cells_at(g)
+            h += cells_hash64(c[:, 0], c[:, 1])
+        self.state_hashes.append(h & _M64)
+
+    def _exact_settle(self) -> int:
+        """First generation from which the universe is exactly its final objects: everything left on the board
+        repeats with the confirmed period and every escaped ship is where its straight-line motion puts it.
+        For boards without ships this is the generation the whole board starts repeating."""
+        H, G = self.state_hashes, len(self.state_hashes) - 1
+        period = self.confirmed.period if self.confirmed is not None else 1
+        ships = list(self.ghosts)
+
+        def rest(g):
+            h = H[g]
+            for gh in ships:
+                c = gh.cells_at(g)
+                h -= cells_hash64(c[:, 0], c[:, 1])
+            return h & _M64
+
+        later = {}
+        for g in range(G - period, -1, -1):
+            if g + period not in later:
+                later[g + period] = rest(g + period)
+            r = rest(g)
+            if r != later[g + period]:
+                return g + 1
+            later[g] = r
+        return 0
 
     def _finished(self) -> bool:
         if self.board.empty and not self.ghosts:
@@ -342,23 +404,20 @@ class Run:
                 end_type = "oscillating" if "osc" in kinds else "still"
                 if escaped:
                     end_type += "+ships"
-        if final:
-            settle_gen = max(i.first_seen_gen for i in final)
-        else:
-            settle_gen = g
+        settle_gen = None if (timed_out or end_type == "growth") else self._exact_settle()
         crashes = sum(1 for i in self.instances if i.otype.kind == "ship" and i.reinserted and i.fate == "destroyed")
         ib = self.initial
         run_row = {
             "run_id": self.run_id, "board_id": ib.board_id, "config_id": self.cfg.config_id,
             "size": ib.size, "density": ib.density, "seed": ib.seed,
-            "end_type": end_type, "settle_gen": None if timed_out else settle_gen, "gens_simulated": g,
+            "end_type": end_type, "settle_gen": settle_gen, "gens_simulated": g,
             "timed_out": timed_out,
             "board_period": self.confirmed.period if (self.confirmed and not timed_out) else (1 if end_type in ("extinct", "ships_only") else None),
             "has_still": "still" in kinds, "has_osc": "osc" in kinds, "has_ship": bool(escaped) or "ship" in kinds,
             "num_objects": len(final), "objects_left": len(left), "num_escaped": len(escaped),
             "num_ship_crashes": crashes, "num_active_left": self.num_active if timed_out else 0,
             "init_pop": init_pop, "final_pop": self.board.population(), "peak_pop": peak_pop, "peak_gen": peak_gen,
-            "pop_10": pops.get(10), "pop_50": pops.get(50), "pop_100": pops.get(100), "pop_200": pops.get(200),
+            **{f"pop_{p}": pops.get(p) for p in sorted(self.cfg.record_pops)},
             "final_border": self.board.border, "num_expansions": self.board.expansions,
             "periodic_check_failures": self.periodic_check_failures, "runtime_sec": round(runtime, 4),
             "code_version": __version__,

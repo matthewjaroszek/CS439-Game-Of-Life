@@ -1,0 +1,32 @@
+# Random-range batch: every board gets a random size and density inside the ranges below.
+# Re-running resumes. Stop any time with Ctrl+C (finishes runs in progress) or `touch data/<name>/STOP`.
+# config_id = hash of the run: section. Changing any run setting starts a separate set of runs.
+
+run:
+  border_ratio: 2.0        # empty padding on each side as a multiple of board size
+  growth_factor: 2.0       # grow the universe by this factor when something nears the edge
+  edge_margin: 4           # how close (cells) a live cell may get to the edge before growing
+  max_border_ratio: 64.0   # stop with end_type "growth" past this
+  max_gens: 20000          # stop with end_type "timeout" past this
+  analyze_every: 5         # segment + classify every N gens
+  merge_dist: 2            # cells within this distance are one object
+  classify_gens: 64        # deep check length = longest period that can be detected
+  quick_gens: 16           # fast check used on most analyses
+  deep_every: 10           # deep check every N analyses
+  max_obj_cells: 300
+  max_obj_span: 64
+  split_pseudo: true       # count e.g. a pair of nearby blinkers as 2 blinkers (Catagolue style)
+  release_margin: 4        # take a ship off the board once nothing else is within this distance
+  ghost_margin: 3          # >= 3 keeps ghost re-insertion exact
+  record_pops: []          # generations to save the population at (pop_<g> columns); [] = none
+
+batch:
+  name: random
+  out_dir: data
+  total_runs: 1_000_000                    # TARGET for this folder: re-run to resume, raise it to add more
+  size_range: [4, 50]                      # [min, max] side length, drawn uniformly per board (inclusive)
+  density_range: [0.1, 0.9]                # [min, max] density, drawn uniformly per board
+  sample_seed: 439                         # seeds the size/density draws (boards use their own seeds)
+  seed_start: 1                            # seeds count up per size from here; use e.g. 1000001 on a second machine
+  workers: 2                               # 0 = all CPU cores
+  flush_every: 100                         # progress print + config_<id>.json update every N runs

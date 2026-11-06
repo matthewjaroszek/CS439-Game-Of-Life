@@ -22,7 +22,7 @@ def test_config_id_changes():
 
 def test_batch_and_resume(tmp_path):
     cfg = RunConfig(max_gens=3000)
-    batch = BatchConfig(name="t", out_dir=str(tmp_path), sizes=[8], densities=[0.4], seeds_per_combo=6, workers=1)
+    batch = BatchConfig(name="t", out_dir=str(tmp_path), sizes=[8], densities=[0.4], total_runs=6, workers=1)
     run_batch(cfg, batch, verbose=False)
     runs = read_rows(tmp_path / "t" / "runs.csv")
     assert len(runs) == 6

@@ -9,6 +9,11 @@ Planning
   * Work is ordered so every (size, density) progresses at the same rate: stopping at any point leaves a
     smaller but balanced dataset.
 
+Random mode (size_range + density_range set)
+  * Each new board gets a size drawn uniformly from [min, max] (integers) and a density drawn uniformly from
+    [min, max]. The draws are seeded by (sample_seed, runs already done), so resuming is reproducible.
+  * Seeds still count up per size from the highest seed used.
+
 Quitting
   * Ctrl+C (or SIGTERM, or creating a file named STOP in the batch folder) finishes the runs in progress, writes
     them and exits. Ctrl+C a second time quits immediately (in-progress runs are lost, data stays valid).
@@ -30,7 +35,9 @@ from .config import BatchConfig, RunConfig
 from .initial_board import InitialBoard, FIELDS as BOARD_FIELDS
 from .io import CsvTable, read_rows
 from .objects import ObjectCatalog, INSTANCE_FIELDS
-from .run import Run, RUN_FIELDS, RUN_OBJECT_FIELDS
+import numpy as np
+
+from .run import Run, RUN_OBJECT_FIELDS, run_fields
 from . import __version__
 
 _classifier = None   # one cache per worker process
@@ -104,6 +111,30 @@ def plan_tasks(cfg: RunConfig, batch: BatchConfig, per_density: dict, done: dict
     next_seed = {s: max(max_seed.get(s, -1) + 1, batch.seed_start) for s in batch.sizes}
     tasks, cfg_dict = [], cfg.to_dict()
     for _, s, d in items:
+        tasks.append((cfg_dict, s, d, next_seed[s]))
+        next_seed[s] += 1
+    return tasks
+
+
+def _in_range(batch: BatchConfig, size, density) -> bool:
+    lo, hi = batch.size_range
+    dlo, dhi = batch.density_range
+    return lo <= size <= hi and dlo <= density <= dhi
+
+
+def plan_random(cfg: RunConfig, batch: BatchConfig, done: dict, max_seed: dict) -> list:
+    """Random mode: total_runs boards with size ~ U{min..max} and density ~ U[min, max]."""
+    have = sum(n for (s, d), n in done.items() if _in_range(batch, s, d))
+    rng = np.random.default_rng([batch.sample_seed, have])
+    lo, hi = batch.size_range
+    dlo, dhi = batch.density_range
+    next_seed = {}
+    tasks, cfg_dict = [], cfg.to_dict()
+    for _ in range(max(0, batch.total_runs - have)):
+        s = int(rng.integers(lo, hi + 1))
+        d = round(float(rng.uniform(dlo, dhi)), 6) if dhi > dlo else dlo
+        if s not in next_seed:
+            next_seed[s] = max(max_seed.get(s, -1) + 1, batch.seed_start)
         tasks.append((cfg_dict, s, d, next_seed[s]))
         next_seed[s] += 1
     return tasks
@@ -224,6 +255,21 @@ def _write_json(path: Path, obj) -> None:
 
 
 def _allocation_info(batch, per_density, done) -> dict:
+    if batch.random_mode:
+        per_size = {}
+        for (s, d), n in done.items():
+            if _in_range(batch, s, d):
+                per_size[s] = per_size.get(s, 0) + n
+        total = sum(per_size.values())
+        return {
+            "mode": "random",
+            "size_range": batch.size_range,
+            "density_range": batch.density_range,
+            "requested_total_runs": batch.total_runs,
+            "planned_total_runs": batch.total_runs,
+            "done_total_runs": total,
+            "done_per_size": {str(s): per_size[s] for s in sorted(per_size)},
+        }
     nd = len(batch.densities)
     rows = []
     for s in batch.sizes:
@@ -236,6 +282,7 @@ def _allocation_info(batch, per_density, done) -> dict:
             "done_total": sum(done.get((s, d), 0) for d in batch.densities),
         })
     return {
+        "mode": "grid",
         "requested_total_runs": batch.total_runs,
         "planned_total_runs": sum(r["runs_total"] for r in rows),
         "done_total_runs": sum(r["done_total"] for r in rows),
@@ -253,9 +300,13 @@ def run_batch(cfg: RunConfig, batch: BatchConfig, limit: int | None = None, verb
 def _run_batch(cfg, batch, out, limit, verbose):
     repair(out)
     (out / "STOP").unlink(missing_ok=True)
-    per_density = allocate(batch)
     done, max_seed, run_ids, board_ids = scan_existing(out, cfg.config_id)
-    tasks = plan_tasks(cfg, batch, per_density, done, max_seed)
+    if batch.random_mode:
+        per_density = None
+        tasks = plan_random(cfg, batch, done, max_seed)
+    else:
+        per_density = allocate(batch)
+        tasks = plan_tasks(cfg, batch, per_density, done, max_seed)
     if limit:
         tasks = tasks[:limit]
 
@@ -273,7 +324,10 @@ def _run_batch(cfg, batch, out, limit, verbose):
         a = meta["allocation"]
         print(f"[{batch.name}] config {cfg.config_id}: {a['done_total_runs']}/{a['planned_total_runs']} done, "
               f"{len(tasks)} to run now")
-        for r in a["sizes"]:
+        if batch.random_mode:
+            print(f"  random sizes {batch.size_range[0]}..{batch.size_range[1]}, "
+                  f"densities {batch.density_range[0]}..{batch.density_range[1]}")
+        for r in a.get("sizes", []):
             print(f"  size {r['size']:>4}: {r['runs_per_density']:>7} per density  "
                   f"({r['done_total']}/{r['runs_total']} done)")
     if not tasks:
@@ -285,7 +339,7 @@ def _run_batch(cfg, batch, out, limit, verbose):
         "initial_boards": CsvTable(out / "initial_boards.csv", BOARD_FIELDS),
         "run_objects": CsvTable(out / "run_objects.csv", RUN_OBJECT_FIELDS),
         "object_instances": CsvTable(out / "object_instances.csv", INSTANCE_FIELDS),
-        "runs": CsvTable(out / "runs.csv", RUN_FIELDS),
+        "runs": CsvTable(out / "runs.csv", run_fields(cfg)),
     }
     known_boards = {r["board_id"] for r in read_rows(out / "initial_boards.csv")}
     state = {"stop": False, "signals": 0, "n": 0}

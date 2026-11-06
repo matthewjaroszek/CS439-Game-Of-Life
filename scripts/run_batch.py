@@ -8,7 +8,7 @@ Stop any time with Ctrl+C (finishes runs in progress; twice = quit now) or by cr
 import argparse
 import dataclasses
 
-import _path  # noqa: F401
+import scripts._path as _path  # noqa: F401
 from gol.batch import run_batch
 from gol.config import load_config
 

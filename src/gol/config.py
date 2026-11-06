@@ -74,11 +74,23 @@ class BatchConfig:
     densities: list = field(default_factory=lambda: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
     size_weight: float = 1.0         # 0 = same runs per size, 1 = proportional to side, 2 = proportional to area
     min_per_density: int = 1         # every (size, density) gets at least this many runs
+    size_range: list | None = None   # [min, max]: random mode, each board's size drawn uniformly (inclusive)
+    density_range: list | None = None  # [min, max]: random mode, each board's density drawn uniformly
+    sample_seed: int = 439           # random mode: seeds the draws of size and density (not the boards)
     seed_start: int = 1              # first seed for every size (give each machine its own range, e.g. 1_000_001)
     workers: int = 0                 # 0 = use all CPU cores
     flush_every: int = 50            # print progress / update config_<id>.json every N finished runs
 
     def __post_init__(self):
+        if (self.size_range is None) != (self.density_range is None):
+            raise ValueError("random mode needs both size_range and density_range")
+        if self.random_mode:
+            lo, hi = (int(v) for v in self.size_range)
+            dlo, dhi = (round(float(v), 6) for v in self.density_range)
+            if not (1 <= lo <= hi) or not (0 < dlo <= dhi <= 1):
+                raise ValueError("size_range needs 1 <= min <= max, density_range needs 0 < min <= max <= 1")
+            self.size_range, self.density_range = [lo, hi], [dlo, dhi]
+            self.sizes = list(range(lo, hi + 1))
         self.sizes = [int(s) for s in self.sizes]
         self.densities = [round(float(d), 6) for d in self.densities]
         if len(set(self.sizes)) != len(self.sizes) or len(set(self.densities)) != len(self.densities):
@@ -89,6 +101,10 @@ class BatchConfig:
             raise ValueError("sizes must be >= 1 and densities in (0, 1]")
         if self.total_runs < 0 or self.min_per_density < 0 or self.seed_start < 0:
             raise ValueError("total_runs, min_per_density and seed_start must be >= 0")
+
+    @property
+    def random_mode(self) -> bool:
+        return self.size_range is not None
 
     @property
     def path(self) -> Path:
