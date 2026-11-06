@@ -21,12 +21,12 @@ run:
   record_pops: []          # generations to save the population at (pop_<g> columns); [] = none
 
 batch:
-  name: masssive_random
+  name: massive_random
   out_dir: data
   total_runs: 1_000_000                    # TARGET for this folder: re-run to resume, raise it to add more
-  size_range: [4, 50]                      # [min, max] side length, drawn uniformly per board (inclusive)
+  size_range: [4, 32]                      # [min, max] side length, drawn uniformly per board (inclusive)
   density_range: [0.1, 0.9]                # [min, max] density, drawn uniformly per board
-  sample_seed: 439                         # seeds the size/density draws (boards use their own seeds)
+  sample_seed: 42                         # seeds the size/density draws (boards use their own seeds)
   seed_start: 1                            # seeds count up per size from here; use e.g. 1000001 on a second machine
-  workers: 2                               # 0 = all CPU cores
+  workers: 6                               # 0 = all CPU cores
   flush_every: 100                         # progress print + config_<id>.json update every N runs
