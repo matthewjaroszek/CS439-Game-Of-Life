@@ -11,4 +11,4 @@ https://en.wikipedia.org/wiki/Conway's_Game_of_Life
 https://playgameoflife.com 
 
 --Massive Data--
-python3 scripts/run_batch.py --config configs/massive.yaml --limit X
+nohup python3 scripts/run_batch.py --config configs/random_data.yaml >> random.log 2>&1 < /dev/null &
