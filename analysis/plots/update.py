@@ -1,6 +1,9 @@
 from pathlib import Path
 import subprocess
 import sys
+import shutil
+
+shutil.rmtree("analysis/plots/graphs")
 
 script_dir = Path(__file__).resolve().parent
 scripts = sorted(script_dir.glob("makePlot*.py"))

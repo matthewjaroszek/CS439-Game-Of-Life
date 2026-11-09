@@ -9,6 +9,8 @@ boards = pd.read_csv(
     f"data/{path}/initial_boards.csv.gz",
     on_bad_lines="warn")
 
+pre = len(runs)
+
 def valid_id(series):
     return series.astype("string").str.fullmatch(r"[0-9a-f]{16}", na=False)
 
@@ -53,5 +55,11 @@ df = df[df["settle_type"] != "growth"] # abiout 1.4k. generally misclassified
 
 print(df.columns)
 print(df.head())
+print(df.shape)
 
-df.to_csv("analysis/runs.csv", index=False)
+#df.to_csv("analysis/runs.csv", index=False)
+
+post = len(df)
+diff = pre - post
+print("Rows deleted: ", diff)
+print("Percentage deleted: ", round(diff / pre * 100, 4))
