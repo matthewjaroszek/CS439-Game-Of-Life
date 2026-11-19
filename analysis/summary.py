@@ -1,19 +1,16 @@
 import pandas as pd
+PATH = "data/massive_random/clean/"
 
-df = pd.read_csv("analysis/runs.csv")
-pd.set_option('display.multi_sparse', False)
+#runs = pd.read_csv(PATH + "runs.csv.gz")
+#boards = pd.read_csv(PATH + "initial_boards.csv.gz")
+objects = pd.read_csv(PATH + "objects.csv.gz")
+#robjs = pd.read_csv(PATH + "run_objects.csv.gz")
 
-runs = pd.read_csv("data/massive/runs.csv")
-iboards = pd.read_csv("data/massive/initial_boards.csv")
-objects = pd.read_csv("data/massive/objects.csv")
-ro = pd.read_csv("data/massive/run_objects.csv")
-print("\nruns.csv", runs.columns)
-print("\ninitial_boards.csv", iboards.columns)
-print("\nrun_objects.csv", ro.columns)
-print("\nobjects.csv", objects.columns)
+"""print(runs.columns)
+print(boards.columns)
+print(objects.columns)
+print(robjs.columns)"""
 
-print("\nCleaned Data CSV\n", df.columns)
-print(df.head())
-print(df.shape, "\n")
+#objects = objects[objects["kind"] == "ship"]
 
-print("\n", )
+print(objects["kind"].value_counts())

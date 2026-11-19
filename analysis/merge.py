@@ -1,6 +1,6 @@
 import pandas as pd
 
-path = "analysis/cleaned_data"
+path = "data/massive_random/clean"
 runs = pd.read_csv(
     f"{path}/runs.csv.gz",
     on_bad_lines="warn",)

@@ -4,15 +4,15 @@ from gol.initial_board import InitialBoard
 from gol.life import to_rle
 
 
-data = "massive_random"
-x = 21
+data = "massive"
+x = 11
 colname = "end_type"
-expected_value = "timeout"
+expected_value = "growth"
 
 site = "https://10390007.simulate-game-of-life.pages.dev"
 
-runs = pd.read_csv(f"data/{data}/clean_runs.gz")
-boards = pd.read_csv(f"data/{data}/clean_initial_boards.gz")
+runs = pd.read_csv(f"data/{data}/runs.csv")
+boards = pd.read_csv(f"data/{data}/initial_boards.csv")
 
 matches = runs.loc[runs[colname] == expected_value]
 

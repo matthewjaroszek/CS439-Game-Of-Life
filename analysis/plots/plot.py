@@ -24,3 +24,5 @@ palette = [
 ]
 
 settle_colors = dict(zip(settle_types, palette))
+print(settle_colors)
+print(settle_types)
