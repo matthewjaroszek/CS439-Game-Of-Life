@@ -103,3 +103,8 @@ of these settings and is stored on every run, so runs with different settings ne
 - Periods above `classify_gens` (64) are not detected; such pieces stay "active" until `max_gens`.
 - Objects are grouped by distance, so close but separate objects may briefly look like one piece until they settle.
 - Run-to-run timings (`runtime_sec`) depend on the machine.
+
+## Websites
+
+- Simulator : matthewjaroszek.com/Simulate-Game-Of-Life
+- Dashboard : matthewjaroszek.com/Game-Of-Life-Dashboard
